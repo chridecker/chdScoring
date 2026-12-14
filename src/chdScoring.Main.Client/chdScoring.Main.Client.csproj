@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="chd.Api.Base.Client" Version="2.0.26322.222" />
+    <PackageReference Include="chd.Api.Base.Client" Version="2.0.26347.233" />
   </ItemGroup>
 
   <ItemGroup>
