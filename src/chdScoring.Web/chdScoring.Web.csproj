@@ -7,7 +7,7 @@
 		<AddRazorSupportForMvc>true</AddRazorSupportForMvc>
 	</PropertyGroup>
 	<ItemGroup>
-		<PackageReference Include="chd.Hub.Base.Client" Version="2.0.26347.233" />
+		<PackageReference Include="chd.Hub.Base.Client" Version="2.0.26355.234" />
 	</ItemGroup>
 	<ItemGroup>
 		<FrameworkReference Include="Microsoft.AspNetCore.App" />

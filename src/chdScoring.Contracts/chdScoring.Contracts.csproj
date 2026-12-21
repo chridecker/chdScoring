@@ -5,7 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="chd.UI.Base.Contracts" Version="2.0.26347.233" />
+    <PackageReference Include="chd.UI.Base.Contracts" Version="2.0.26355.234" />
     <PackageReference Include="System.IO.Pipelines" Version="11.0.1" />
   </ItemGroup>
 
