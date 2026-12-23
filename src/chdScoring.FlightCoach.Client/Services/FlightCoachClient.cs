@@ -1,0 +1,107 @@
+﻿using chd.Api.Base.Client;
+using chd.Api.Base.Contracts.Interfaces;
+using chdScoring.FlightCoach.Client.Constants;
+using chdScoring.FlightCoach.Client.Dtos;
+using chdScoring.FlightCoach.Client.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using static System.Net.Mime.MediaTypeNames;
+
+namespace chdScoring.FlightCoach.Client.Services
+{
+    public class FlightCoachClient(
+        ILogger<FlightCoachClient> logger,
+        IHttpClientFactory httpClientFactory,
+        [FromKeyedServices(FlightCoachConstants.FCApiKeyHeaderName)] ITokenProvider tokenProvider)
+        : BaseJwtTokenApiService(logger, httpClientFactory, tokenProvider), IFlightCoachClient
+    {
+        public async Task<bool> HealthAsync(CancellationToken cancellationToken = default)
+        {
+            HealthDto result = await Get<HealthDto>("health", cancellationToken);
+            return result.Status.Equals("ok", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public Task<VersionDto> VersionAsync(CancellationToken cancellationToken = default)
+        {
+            return Get<VersionDto>("v1/version", cancellationToken);
+        }
+
+        public Task<List<ScheduleDto>> GetSchedulesAsync(string organisation = "f3a", string rules = "f3a",
+            CancellationToken cancellationToken = default)
+        {
+            return Get<List<ScheduleDto>>($"v1/schedules?organisation={organisation}&rules={rules}",
+                cancellationToken);
+        }
+
+        public async Task<JobDto> StartJob(FlightSiteDto flightSite, ScheduleDto schedule, Stream file, string fileName,
+            CancellationToken cancellationToken = default)
+        {
+            MultipartFormDataContent content = new();
+
+            content.Add(new StringContent("bin"), "format");
+            content.Add(new StringContent(schedule.Id), "schedule_id");
+            string origin = JsonSerializer.Serialize(flightSite);
+            content.Add(new StringContent(origin), "origin");
+
+            StreamContent fileContent = new(file);
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+            content.Add(fileContent, "file", fileName);
+
+            HttpRequestMessage request = new(HttpMethod.Post, "v1/jobs")
+            {
+                Content = content
+            };
+
+            HttpResponseMessage response = await GetResponse(request, cancellationToken);
+
+            return await response.Content.ReadFromJsonAsync<JobDto>(cancellationToken);
+        }
+
+        public async Task<JobStatusDto> Job(string jobId, CancellationToken cancellationToken = default)
+        {
+            HttpRequestMessage request = new(HttpMethod.Get, $"v1/jobs/{jobId}");
+            HttpResponseMessage response = await GetResponse(request, cancellationToken);
+            return await response.Content.ReadFromJsonAsync<JobStatusDto>(cancellationToken);
+        }
+
+        public async Task<ManoeuvreResultDto> Manoeuvre(string jobId, int index,
+            CancellationToken cancellationToken = default)
+        {
+            HttpRequestMessage request = new(HttpMethod.Get, $"v1/jobs/{jobId}/manoeuvres/{index}");
+            HttpResponseMessage response = await GetResponse(request, cancellationToken);
+
+            string text = await response.Content.ReadAsStringAsync(cancellationToken);
+            return JsonSerializer.Deserialize<ManoeuvreResultDto>(text);
+
+            //return await response.Content.ReadFromJsonAsync<ManoeuvreResultDto>(cancellationToken);
+        }
+
+        public async Task<List<ManoeuvreResultDto>> Manoeuvres(string jobId, JobStatusDto status,
+            CancellationToken cancellationToken)
+        {
+            List<ManoeuvreResultDto> results = new();
+            foreach (ManoeuvreStatusDto manoeuvre in status.Manoeuvres)
+            {
+                ManoeuvreResultDto? result = await Manoeuvre(jobId, manoeuvre.Index, cancellationToken);
+                if (result != null)
+                {
+                    results.Add(result);
+                }
+            }
+
+            return results;
+        }
+
+        public async Task CancelJob(string jobId, CancellationToken cancellationToken = default)
+        {
+            HttpRequestMessage request = new(HttpMethod.Delete, $"v1/jobs/{jobId}");
+            HttpResponseMessage response = await GetResponse(request, cancellationToken);
+            response.EnsureSuccessStatusCode();
+        }
+    }
+}
