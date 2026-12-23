@@ -53,7 +53,6 @@ namespace chdScoring.BusinessLogic.Extensions
             services.AddTransient<IScoringService, ScoringService>();
             services.AddTransient<IPilotService, PilotService>();
             services.AddTransient<IDatabaseService, DatabaseService>();
-            services.AddTransient<IImportService, ImportService>();
             services.AddTransient<IApiKeyService, ApiKeyService>();
             services.AddTransient<ICompetitionService, CompetitionService>();
             services.AddTransient<IStammdatenService, StammdatenService>();

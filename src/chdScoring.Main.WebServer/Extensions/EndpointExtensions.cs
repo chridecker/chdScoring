@@ -31,7 +31,6 @@ namespace chdScoring.Main.WebServer.Extensions
             mainGroup.MapScoring();
             mainGroup.MapJudge();
             mainGroup.MapStammdaten();
-            mainGroup.MapImport();
             mainGroup.MapDatabase();
             mainGroup.MapPrint();
 

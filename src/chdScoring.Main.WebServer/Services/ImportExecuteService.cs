@@ -42,7 +42,7 @@ namespace chdScoring.Main.WebServer.Services
         public override Task StartAsync(CancellationToken cancellationToken)
         {
             this._importFolder = Path.Combine(this._appSettings.CurrentValue.ImportDirectory);
-            var jsonResult = Path.Combine(_importFolder, FolderConstants.JsonResult);
+            string jsonResult = Path.Combine(_importFolder, FolderConstants.Bin);
 
             this.EnsureFoldersCreates(this._importFolder);
             this.EnsureFoldersCreates(jsonResult);
@@ -102,14 +102,16 @@ namespace chdScoring.Main.WebServer.Services
 
         private async Task HandleImportFolder(CancellationToken cancellationToken)
         {
-            var files = Directory.GetFiles(Path.Combine(this._importFolder, FolderConstants.JsonResult), "*.json").ToList();
+            List<string> files = Directory.GetFiles(Path.Combine(_importFolder, FolderConstants.Bin), "*.json")
+                .ToList();
             foreach (var fileName in files)
             {
                 var file = new FileInfo(fileName);
 
                 var dto = await this.CreateDtoFromFile(file, cancellationToken);
                 this._importCollection.TryAdd(dto);
-                var imported = Path.Combine(this._importFolder, FolderConstants.JsonResult, this._databaseConfiguration.CurrentConnection, file.Name);
+                string imported = Path.Combine(_importFolder, FolderConstants.Bin,
+                    _databaseConfiguration.CurrentConnection, file.Name);
                 file.MoveTo(imported, true);
             }
         }

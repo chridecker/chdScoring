@@ -50,8 +50,6 @@ namespace chdScoring.Main.Client.Extensions
             services.AddHttpClient<DatabaseClient>(sp => func.Invoke(sp).Append(ROOT).Append(Database.ROUTE));
             services.AddTransient<IDatabaseService, DatabaseClient>();
 
-            services.AddHttpClient<ImportClient>(sp => func.Invoke(sp).Append(ROOT).Append(Import.ROUTE));
-            services.AddTransient<IImportService, ImportClient>();
             return services;
         }
     }

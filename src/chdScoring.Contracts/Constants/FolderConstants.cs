@@ -9,6 +9,6 @@ namespace chdScoring.Contracts.Constants
         public const string Folder = "Pdf";
         public const string Printed = "Printed";
 
-        public const string JsonResult = "JsonResult";
+        public const string Bin = "Bin";
     }
 }

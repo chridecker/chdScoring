@@ -33,10 +33,11 @@ namespace chdScoring.App.UI.Services
             var start = CreateNavMenuNode(15, "Startorder", "startorder", "arrow-down-1-9", [RightConstants.AdminId]);
             var pilotsFolder = CreateNavFolderNode(7, "Pilots", "pilots", [RightConstants.AdminId], pilots, start);
 
-            var import = CreateNavMenuNode(8, "Import", "import", "file-import", [RightConstants.AdminId]);
-            var fcScoreCorrection = CreateNavMenuNode(9, "FC-Score", "fc-scoring", "keyboard", [RightConstants.AdminId]);
+            NavMenuNodeDto<int, int> fcScoreCorrection =
+                CreateNavMenuNode(9, "FC-Score", "fc-scoring", "keyboard", [RightConstants.AdminId]);
 
-            var fc = CreateNavFolderNode(10, "FlightCoach", "folder", [RightConstants.AdminId], import, fcScoreCorrection);
+            NavMenuNodeDto<int, int> fc = CreateNavFolderNode(10, "FlightCoach", "folder", [RightConstants.AdminId],
+                fcScoreCorrection);
 
             var devices = CreateNavMenuNode(12, "Devices", "devicecontrol", "mobile", [RightConstants.AdminId]);
             var apiKeys = CreateNavMenuNode(13, "Api Keys", "apikeys", "key", [RightConstants.AdminId]);
