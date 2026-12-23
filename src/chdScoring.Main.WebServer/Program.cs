@@ -42,7 +42,7 @@ builder.Services.AddSingleton<IPrintCache, PrintCache>();
 builder.Services.AddSingleton<IDatabaseConfiguration, DatabaseConfiguration>();
 builder.Services.AddSingleton<IDeviceCacheService, DeviceCacheService>();
 
-var app = builder.Build();
+IHost app = builder.Build();
 app.Run();
 
 

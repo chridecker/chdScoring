@@ -61,6 +61,16 @@ namespace chdScoring.DataAccess.EFCore
                 builder.HasOne(x => x.Round).WithMany().HasForeignKey(f => new { f.Teilnehmer, f.Durchgang });
             });
 
+            modelBuilder.Entity<Job>(builder =>
+            {
+                builder.ToTable("job");
+                builder.Property(p => p.JobId).HasColumnName("job_id").IsRequired();
+                builder.Property(p => p.Data).IsRequired();
+                builder.Property(p => p.Version).IsRequired();
+                builder.Property(p => p.Created).IsRequired();
+                builder.HasKey(x => x.JobId);
+            });
+
             base.OnModelCreating(modelBuilder);
         }
 

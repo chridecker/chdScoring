@@ -18,6 +18,7 @@
     <ProjectReference Include="..\chdScoring.Contracts\chdScoring.Contracts.csproj" />
     <ProjectReference Include="..\chdScoring.DataAccess.Contracts\chdScoring.DataAccess.Contracts.csproj" />
     <ProjectReference Include="..\chdScoring.DataAccess\chdScoring.DataAccess.csproj" />
+    <ProjectReference Include="..\chdScoring.FlightCoach.Client\chdScoring.FlightCoach.Client.csproj" />
   </ItemGroup>
 
 </Project>

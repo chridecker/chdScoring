@@ -3,6 +3,7 @@ using chd.Base.Hosting.Contracts.Settings;
 using chd.Base.Hosting.Modules;
 using chdScoring.BusinessLogic.Extensions;
 using chdScoring.BusinessLogic.Hubs;
+using chdScoring.Contracts.Interfaces;
 using chdScoring.Main.WebServer.Extensions;
 using chdScoring.Main.WebServer.Services;
 using Microsoft.Extensions.Options;
@@ -34,6 +35,14 @@ namespace chdScoring.Main.WebServer.Modules
             services.AddBaseApi();
             services.AddApiKeyAuth<ApiKeyHandler>();
             services.AddchdScoringDataAccess(configuration,appServices);
+
+            services.AddSingleton<FlightCoachApiCalculatorService>();
+            services.AddSingleton<IFlightCoachApiCalculatorService>(provider =>
+                provider.GetRequiredService<FlightCoachApiCalculatorService>());
+            services.AddHostedService(provider =>
+                provider.GetRequiredService<FlightCoachApiCalculatorService>());
+
+
             services.AddHostedService<PrintExecuteService>();
             services.AddHostedService<ImportExecuteService>();
             services.AddHostedService<chdScoringService>();
