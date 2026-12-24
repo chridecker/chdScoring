@@ -15,9 +15,10 @@ namespace chdScoring.FlightCoach.Client.Extensions
     {
         public static IServiceCollection AddFlightCoachClient<TTokenProvider>(this IServiceCollection services,
             Func<IServiceProvider, Uri> uriFunc)
-            where TTokenProvider : class, ITokenProvider
+            where TTokenProvider : class, IFlightCoachTokenProvider
         {
-            services.AddKeyedTransient<ITokenProvider, TTokenProvider>(FlightCoachConstants.FCApiKeyHeaderName);
+            //services.AddKeyedTransient<ITokenProvider, TTokenProvider>(FlightCoachConstants.FCApiKeyHeaderName);
+            services.AddKeyedTransient<IFlightCoachTokenProvider, TTokenProvider>(FlightCoachConstants.FCApiKeyHeaderName);
             services.AddSingleton<IFlightCoachClient, FlightCoachClient>();
             services.AddHttpClient<FlightCoachClient>(uriFunc);
 

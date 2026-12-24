@@ -23,5 +23,9 @@ namespace chdScoring.FlightCoach.Client.Interfaces
 
         Task<List<ManoeuvreResultDto>> Manoeuvres(string jobId, JobStatusDto status,
             CancellationToken cancellationToken);
+        Task<FlightStoredDto> SaveFlight(StoreFlightDto flight, CancellationToken cancellationToken = default);
+        Task<SessionDto> LoginAsync(LoginDto login, CancellationToken cancellationToken = default);
+        Task Logout(CancellationToken cancellationToken = default);
+        Task<UserDto> UserAsync(CancellationToken cancellationToken = default);
     }
 }
