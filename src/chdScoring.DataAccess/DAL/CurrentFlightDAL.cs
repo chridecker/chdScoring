@@ -121,6 +121,9 @@ namespace chdScoring.DataAccess.DAL
             {
                 Id = round,
                 Program = program.Title,
+                Program_Name = program.Name,
+                Program_Organisation = program.Organisation,
+                Program_Rules = program.Rules,
                 Time = roundResult is null ? TimeSpan.Zero : TimeSpan.FromSeconds(roundResult.Duration)
             };
 
