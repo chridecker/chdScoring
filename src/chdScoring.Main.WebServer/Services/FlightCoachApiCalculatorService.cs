@@ -63,7 +63,7 @@ namespace chdScoring.Main.WebServer.Services
             CancellationToken cancellationToken)
         {
             VersionDto version = await svc.VersionAsync(cancellationToken);
-            List<ScheduleDto> schedules = await svc.GetSchedulesAsync(cancellationToken: cancellationToken);
+            List<ScheduleDto> schedules = await svc.GetSchedulesAsync(dto.Organisation, dto.Rules, cancellationToken);
             if (schedules.Any(a => a.Name.Equals(dto.Program, StringComparison.OrdinalIgnoreCase)))
             {
                 ScheduleDto schedule =
