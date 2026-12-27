@@ -62,7 +62,9 @@ namespace chdScoring.Main.WebServer.Services
             {
                 (int pilot, int round) = GetPilotAndRoundFromFileName(file);
                 RoundDataDto data = await pilotService.GetRoundData(pilot, round, cancellationToken);
-                string program = data.Round.Program.Split("-").Last().ToLower();
+                string program = data.Round.Program_Name;
+                string organisation = data.Round.Program_Organisation;
+                string rules = data.Round.Program_Rules;
                 FileStream fs = File.Open(file.FullName, FileMode.Open, FileAccess.Read, FileShare.Read);
                 MemoryStream ms = new();
                 await fs.CopyToAsync(ms, cancellationToken);
@@ -72,6 +74,8 @@ namespace chdScoring.Main.WebServer.Services
                     PilotId = pilot,
                     RoundId = round,
                     Program = program,
+                    Organisation = organisation,
+                    Rules = rules,
                     Data = ms.ToArray()
                 };
                 await fs.DisposeAsync();
