@@ -105,7 +105,7 @@
         public class Import
         {
             public const string ROUTE = "import";
-            public const string POST_JSONRESULT = "jsonresult";
+            public const string POST_BIN = "bin";
         }
 
         public class Stammdaten
@@ -113,6 +113,7 @@
             public const string ROUTE = "stammdaten";
             public const string GET_Image = "getimage";
             public const string GET_Stammdaten= "get";
+            public const string GET_RoundSchedule = "getroundschedule";
             public const string GET_RoundResultPdfUrl= "getroundresultpdfurl";
         }
     }

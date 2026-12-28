@@ -16,6 +16,8 @@
         <div class="label"></div>
         <input type="text" @bind-value="this.Pilot.License" placeholder="License" />
         <div class="label"></div>
+        <input type="email" @bind-value="this.Pilot.EMail" placeholder="Email" />
+        <div class="label"></div>
         <div class="country" @onclick="this.ChooseCountry">
             <img src="@($"data:{this.Pilot.CountryImage.Type};base64,{Convert.ToBase64String(Pilot.CountryImage.Data)}")" />
             @this.Pilot.Country

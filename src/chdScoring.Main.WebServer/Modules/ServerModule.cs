@@ -34,6 +34,7 @@ namespace chdScoring.Main.WebServer.Modules
 
             services.AddBaseApi();
             services.AddApiKeyAuth<ApiKeyHandler>();
+            services.AddTransient<IFcImportService, FcImportService>();
             services.AddchdScoringDataAccess(configuration,appServices);
 
             services.AddSingleton<FlightCoachApiCalculatorService>();
@@ -42,8 +43,6 @@ namespace chdScoring.Main.WebServer.Modules
             services.AddHostedService(provider =>
                 provider.GetRequiredService<FlightCoachApiCalculatorService>());
 
-
-            services.AddHostedService<PrintExecuteService>();
             services.AddHostedService<ImportExecuteService>();
             services.AddHostedService<chdScoringService>();
 

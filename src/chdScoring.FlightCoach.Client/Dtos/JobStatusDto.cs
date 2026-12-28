@@ -12,7 +12,7 @@ namespace chdScoring.FlightCoach.Client.Dtos
         [property: JsonPropertyName("progress")]
         ProgressDto? Progress,
         [property: JsonPropertyName("schedule")]
-        ScheduleDto? Schedule,
+        FlightCoachScheduleDto? Schedule,
         [property: JsonPropertyName("poll_after_seconds")]
         double? PollInterval,
         [property: JsonPropertyName("split")] SplitDto? Split,

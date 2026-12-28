@@ -6,7 +6,7 @@ namespace chdScoring.FlightCoach.Client.Dtos
 {
     using System.Text.Json.Serialization;
 
-    public sealed record ScheduleDto(
+    public sealed record FlightCoachScheduleDto(
         [property: JsonPropertyName("id")] string Id,
         [property: JsonPropertyName("name")] string Name,
         [property: JsonPropertyName("rules")] string Rules,

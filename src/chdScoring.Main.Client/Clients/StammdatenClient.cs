@@ -22,7 +22,13 @@ namespace chdScoring.Main.Client.Clients
 
         public Task<StammdatenDto> Get(CancellationToken cancellationToken)
             => this.Get<StammdatenDto>(Stammdaten.GET_Stammdaten, cancellationToken);
-        
+
+        public Task<ScheduleDto> GetRoundSchedule(int round, CancellationToken cancellationToken)
+        {
+            return Get<ScheduleDto>(Stammdaten.GET_RoundSchedule.SetUrlParameters((nameof(round), round)),
+                cancellationToken);
+        }
+
         public Task<string> GetRoundResultPdfUrl(CancellationToken cancellationToken)
             => this.Get<string>(Stammdaten.GET_RoundResultPdfUrl, cancellationToken);
     }

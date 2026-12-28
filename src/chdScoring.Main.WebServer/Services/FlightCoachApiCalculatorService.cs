@@ -6,6 +6,7 @@ using chdScoring.FlightCoach.Client.Interfaces;
 using System.Collections.Concurrent;
 using System.Runtime.Intrinsics.Arm;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Channels;
 using chd.UI.Base.Contracts.Interfaces.Data;
 using chdScoring.Contracts.Settings;
@@ -63,10 +64,11 @@ namespace chdScoring.Main.WebServer.Services
             CancellationToken cancellationToken)
         {
             VersionDto version = await svc.VersionAsync(cancellationToken);
-            List<ScheduleDto> schedules = await svc.GetSchedulesAsync(dto.Organisation, dto.Rules, cancellationToken);
+            List<FlightCoachScheduleDto> schedules =
+                await svc.GetSchedulesAsync(dto.Organisation, dto.Rules, cancellationToken);
             if (schedules.Any(a => a.Name.Equals(dto.Program, StringComparison.OrdinalIgnoreCase)))
             {
-                ScheduleDto schedule =
+                FlightCoachScheduleDto schedule =
                     schedules.First(a => a.Name.Equals(dto.Program, StringComparison.OrdinalIgnoreCase));
                 JobDto job = await svc.StartJob(FlightSiteConstants.Fuegen, schedule, new MemoryStream(dto.Data),
                     dto.FileName,
@@ -74,6 +76,8 @@ namespace chdScoring.Main.WebServer.Services
                 Job entity = new()
                 {
                     JobId = job.Id,
+                    PilotId = dto.PilotId,
+                    RoundId = dto.RoundId,
                     Created = DateTime.Now,
                     Data = JsonSerializer.Serialize(job),
                     Version = JsonSerializer.Serialize(version)
@@ -107,6 +111,12 @@ namespace chdScoring.Main.WebServer.Services
                     List<ManoeuvreResultDto> result = await svc.Manoeuvres(job.Id, status, cancellationToken);
                     ImportRoundScoreDto saveDto = CreateDtoFromFile(dto, result);
                     await ExecuteImport(saveDto, cancellationToken);
+                    string fcId = await UploadFlight(svc, result, job.Id, dto, cancellationToken);
+                    if (!string.IsNullOrWhiteSpace(fcId))
+                    {
+                        entity.FcId = fcId;
+                        await jobRepo.SaveAsync(entity, cancellationToken);
+                    }
                 }
                 else if (status.Phase.Equals(JobPhaseConstants.Cancelled, StringComparison.OrdinalIgnoreCase))
                 {
@@ -136,6 +146,44 @@ namespace chdScoring.Main.WebServer.Services
             }
 
             return dto;
+        }
+
+        private async Task<string> UploadFlight(IFlightCoachClient svc, List<ManoeuvreResultDto> result, string jobId,
+            ImportBinFileDto dto, CancellationToken cancellationToken)
+        {
+            try
+            {
+                await using AsyncServiceScope scope = serviceProvider.CreateAsyncScope();
+                IBaseEntityRepository<Teilnehmer>? pilotRepo =
+                    scope.ServiceProvider.GetService<IBaseEntityRepository<Teilnehmer>>();
+                IBaseEntityRepository<Stammdaten>? stammdatenRepo =
+                    scope.ServiceProvider.GetService<IBaseEntityRepository<Stammdaten>>();
+                Teilnehmer pilot = await pilotRepo.FirstOrDefaultAsync(x => x.Id == dto.PilotId, cancellationToken);
+                if (string.IsNullOrWhiteSpace(pilot.Email))
+                {
+                    return string.Empty;
+                }
+
+                Stammdaten stammdaten = await stammdatenRepo.FirstOrDefaultAsync(_ => true, cancellationToken);
+
+                StoreFlightDto flightDto = new(result.Select(s => s.Package).ToArray(), pilot.Email,
+                    $"cs_{dto.PilotId}_{dto.RoundId}",
+                    $"uploaded by chdScoring - {stammdaten.Turnier}", jobId, "view_analysis", true);
+
+                SessionDto session =
+                    await svc.LoginAsync(new LoginDto("chdscoring@gmail.com", "Ch_3510riDE"), cancellationToken);
+
+
+                FlightStoredDto upload = await svc.SaveFlight(flightDto, cancellationToken);
+
+                await svc.Logout(cancellationToken);
+                return upload.Id;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex.Message);
+                return string.Empty;
+            }
         }
 
         private async Task ExecuteImport(ImportRoundScoreDto importDto, CancellationToken cancellationToken)

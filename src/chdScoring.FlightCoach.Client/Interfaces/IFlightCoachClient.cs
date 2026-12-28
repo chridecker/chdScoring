@@ -10,10 +10,10 @@ namespace chdScoring.FlightCoach.Client.Interfaces
         Task<bool> HealthAsync(CancellationToken cancellationToken = default);
         Task<VersionDto> VersionAsync(CancellationToken cancellationToken = default);
 
-        Task<List<ScheduleDto>> GetSchedulesAsync(string organisation = "f3a", string rules = "f3a",
+        Task<List<FlightCoachScheduleDto>> GetSchedulesAsync(string organisation = "f3a", string rules = "f3a",
             CancellationToken cancellationToken = default);
 
-        Task<JobDto> StartJob(FlightSiteDto flightSite, ScheduleDto schedule, Stream file, string fileName,
+        Task<JobDto> StartJob(FlightSiteDto flightSite, FlightCoachScheduleDto schedule, Stream file, string fileName,
             CancellationToken cancellationToken = default);
 
         Task<JobStatusDto> Job(string jobId, CancellationToken cancellationToken = default);

@@ -21,6 +21,7 @@ namespace chdScoring.Contracts.Dtos
         public int Fed_Id { get; set; }
         public string Location { get; set; }
         public string Number { get; set; }
+        public int Rounds { get; set; }
         public int Finale { get; set; }
         public int Final_Durchgang { get; set; }
         public int Final_Teilnehmer { get; set; }

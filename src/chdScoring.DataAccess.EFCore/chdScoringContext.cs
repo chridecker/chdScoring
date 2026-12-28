@@ -65,6 +65,9 @@ namespace chdScoring.DataAccess.EFCore
             {
                 builder.ToTable("job");
                 builder.Property(p => p.JobId).HasColumnName("job_id").IsRequired();
+                builder.Property(p => p.FcId).HasColumnName("fc_id").IsRequired();
+                builder.Property(p => p.PilotId).IsRequired();
+                builder.Property(p => p.RoundId).IsRequired();
                 builder.Property(p => p.Data).IsRequired();
                 builder.Property(p => p.Version).IsRequired();
                 builder.Property(p => p.Created).IsRequired();

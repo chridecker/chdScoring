@@ -18,6 +18,10 @@ namespace chdScoring.Main.WebServer.Extensions
             stammdaten.MapGet(Stammdaten.GET_Stammdaten,
                 async (IStammdatenService svc, CancellationToken ct) => await svc.Get(ct));
 
+            stammdaten.MapGet(Stammdaten.GET_RoundSchedule,
+                async (int round, IStammdatenService svc, CancellationToken ct) =>
+                    await svc.GetRoundSchedule(round, ct));
+
             stammdaten.MapGet(Stammdaten.GET_RoundResultPdfUrl,
                 async (IStammdatenService svc, CancellationToken ct) => await svc.GetRoundResultPdfUrl(ct));
             return app;

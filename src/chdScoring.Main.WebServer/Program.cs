@@ -7,6 +7,7 @@ using chdScoring.Contracts.Interfaces;
 using chdScoring.Contracts.Settings;
 using chdScoring.Main.WebServer;
 using chdScoring.Main.WebServer.Modules;
+using chdScoring.Main.WebServer.Services;
 using NLog.Web;
 using System.Configuration;
 

@@ -35,9 +35,11 @@ namespace chdScoring.App.UI.Services
 
             NavMenuNodeDto<int, int> fcScoreCorrection =
                 CreateNavMenuNode(9, "FC-Score", "fc-scoring", "keyboard", [RightConstants.AdminId]);
+            NavMenuNodeDto<int, int> fcImport =
+                CreateNavMenuNode(8, "FC-Import", "fc-import", "file-import", [RightConstants.AdminId]);
 
             NavMenuNodeDto<int, int> fc = CreateNavFolderNode(10, "FlightCoach", "folder", [RightConstants.AdminId],
-                fcScoreCorrection);
+                fcImport, fcScoreCorrection);
 
             var devices = CreateNavMenuNode(12, "Devices", "devicecontrol", "mobile", [RightConstants.AdminId]);
             var apiKeys = CreateNavMenuNode(13, "Api Keys", "apikeys", "key", [RightConstants.AdminId]);
@@ -96,7 +98,9 @@ namespace chdScoring.App.UI.Services
                 NeedsAuthentication = true,
             };
         }
-        private NavMenuNodeDto<int, int> CreateNavFolderNode(int id, string title, string icon,int[] rights = null, params NavMenuNodeDto<int, int>[] children)
+
+        private NavMenuNodeDto<int, int> CreateNavFolderNode(int id, string title, string icon, int[] rights = null,
+            params NavMenuNodeDto<int, int>[] children)
         {
             var folder = new NavMenuNodeDto<int, int>
             {

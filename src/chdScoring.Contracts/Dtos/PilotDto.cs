@@ -10,6 +10,7 @@
         public string License { get; set; }
         public int CountryId { get; set; }
         public string Country { get; set; }
+        public string EMail { get; set; }
         public string CountryCode { get; set; }
         public ImageDto CountryImage { get; set; }
     }

@@ -1,0 +1,111 @@
+@using chd.UI.Base.Components.General.Search
+@using chdScoring.App.UI.Pages.Components
+@using chdScoring.Contracts.Dtos
+@using chdScoring.Contracts.Interfaces
+@inherits BaseChdScoringPage
+@inject IFilePickerService filePickerService
+@inject IFcImportService fcImportService
+@inject IStammdatenService stammDatenService
+@inject IPilotService pilotService
+@page "/fc-import"
+
+<div class="fc-import">
+    @if (stammdaten is not null)
+    {
+        <fieldset>
+            <legend>Round</legend>
+            <InputRadioGroup @bind-Value="_dto.RoundId">
+                @for (int round = 1; round <= stammdaten.Rounds; round++)
+                {
+                    <label>
+                        <InputRadio Value="round" /> @round
+                    </label>
+                }
+            </InputRadioGroup>
+        </fieldset>
+    }
+
+    <IconButton FAClass="file-import" OnClick="SelectFile">
+        @if (string.IsNullOrWhiteSpace(fileName))
+        {
+            <span>Select File</span>
+        }
+        else
+        {
+            <span>@fileName</span>
+        }
+    </IconButton>
+    
+    <IconButton FAClass="user" OnClick="ChoosePilot">
+        @if (_pilot is null)
+        {
+            <span>Select Pilot</span>
+        }
+        else
+        {
+            <span>@_pilot.Name</span>
+        }
+    </IconButton>
+    <IconButton Disabled="@_canNotUpload" FAClass="paper-plane-top" OnClick="Upload">Upload</IconButton>
+</div>
+
+@code {
+    IEnumerable<PilotDto> _pilots = [];
+    PilotDto? _pilot;
+    ImportFCFileDto _dto = new();
+    StammdatenDto stammdaten;
+    byte[] fileContent;
+    string fileName;
+
+    bool _canNotUpload => _pilot is null || _dto.RoundId == 0 || string.IsNullOrWhiteSpace(fileName) || fileContent is { Length: 0 };
+
+    protected override async Task OnInitializedAsync()
+    {
+        stammdaten = await stammDatenService.Get(_token);
+        _pilots = await pilotService.GetAllPilots(_token);
+        await base.OnInitializedAsync();
+    }
+
+    private async Task Upload()
+    {
+        var schedule = await stammDatenService.GetRoundSchedule(_dto.RoundId, _token);
+        if (schedule is null)
+        {
+            return;
+        }
+
+        _dto.PilotId = _pilot.Id;
+        _dto.Organisation = schedule.Organisation;
+        _dto.Rules = schedule.Rules;
+        _dto.Schedule = schedule.Name;
+        await fcImportService.ImportFlightCoachDataAsync(_dto, fileName, new MemoryStream(fileContent), _token);
+
+        _pilot = null;
+        _dto = new();
+        fileName = string.Empty;
+        fileContent = [];
+    }
+
+    private async Task SelectFile()
+    {
+        (fileName, fileContent) = await filePickerService.PickFileAsync(this._token);
+    }
+
+    private async Task ChoosePilot()
+    {
+        var parameters = new ModalParameters
+        {
+            { nameof(SearchModalComponent<PilotDto, int>.Items), _pilots.OrderBy(o => o.Id) },
+            { nameof(SearchModalComponent<PilotDto, int>.Name), (PilotDto p)=> $"{p.Id} - {p.Name}" },
+            { nameof(SearchModalComponent<PilotDto, int>.DisableOrder), true },
+        };
+        var modalInstance = this.modalHandler.Show<SearchModalComponent<PilotDto, int>>("Pilot", parameters);
+
+        var result = await modalInstance.Result;
+        if (result.Confirmed && result.Data is PilotDto dto)
+        {
+            _pilot = dto;
+        }
+    }
+
+}

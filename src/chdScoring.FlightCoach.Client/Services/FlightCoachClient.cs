@@ -32,10 +32,10 @@ namespace chdScoring.FlightCoach.Client.Services
             return Get<VersionDto>("v1/version", cancellationToken);
         }
 
-        public Task<List<ScheduleDto>> GetSchedulesAsync(string organisation = "f3a", string rules = "f3a",
+        public Task<List<FlightCoachScheduleDto>> GetSchedulesAsync(string organisation = "f3a", string rules = "f3a",
             CancellationToken cancellationToken = default)
         {
-            return Get<List<ScheduleDto>>($"v1/schedules?organisation={organisation}&rules={rules}",
+            return Get<List<FlightCoachScheduleDto>>($"v1/schedules?organisation={organisation}&rules={rules}",
                 cancellationToken);
         }
 
@@ -49,7 +49,7 @@ namespace chdScoring.FlightCoach.Client.Services
 
             HttpResponseMessage response = await GetResponse(request, cancellationToken);
             var session = await response.Content.ReadFromJsonAsync<SessionDto>(cancellationToken);
-            if(session is not null && response.StatusCode == System.Net.HttpStatusCode.Created)
+            if (session is not null && response.StatusCode == System.Net.HttpStatusCode.Created)
             {
                 tokenProvider.SetUserSessionToken(session.Id);
             }
@@ -65,7 +65,9 @@ namespace chdScoring.FlightCoach.Client.Services
             {
                 request.Headers.Add("X-User-Session", tokenProvider.UserSessionToken);
             }
-            await GetResponse(request, cancellationToken);  
+
+            await GetResponse(request, cancellationToken);
+            tokenProvider.SetUserSessionToken(null);
         }
 
         public async Task<UserDto> UserAsync(CancellationToken cancellationToken = default)
@@ -87,8 +89,6 @@ namespace chdScoring.FlightCoach.Client.Services
             return await response.Content.ReadFromJsonAsync<UserDto>(cancellationToken);
         }
 
-        
-
 
         public async Task<FlightStoredDto> SaveFlight(StoreFlightDto flight, CancellationToken cancellationToken = default)
         {
@@ -97,20 +97,20 @@ namespace chdScoring.FlightCoach.Client.Services
             {
                 Content = content
             };
-            if(!string.IsNullOrWhiteSpace(tokenProvider.UserSessionToken))
+            if (!string.IsNullOrWhiteSpace(tokenProvider.UserSessionToken))
             {
                 request.Headers.Add("X-User-Session", tokenProvider.UserSessionToken);
             }
-            else if(!string.IsNullOrWhiteSpace(tokenProvider.UserToken))
+            else if (!string.IsNullOrWhiteSpace(tokenProvider.UserToken))
             {
                 request.Headers.Add("X-User-Token", tokenProvider.UserToken);
-            }   
+            }
 
             HttpResponseMessage response = await GetResponse(request, cancellationToken);
             return await response.Content.ReadFromJsonAsync<FlightStoredDto>(cancellationToken);
         }
 
-        public async Task<JobDto> StartJob(FlightSiteDto flightSite, ScheduleDto schedule, Stream file, string fileName,
+        public async Task<JobDto> StartJob(FlightSiteDto flightSite, FlightCoachScheduleDto schedule, Stream file, string fileName,
             CancellationToken cancellationToken = default)
         {
             MultipartFormDataContent content = new();

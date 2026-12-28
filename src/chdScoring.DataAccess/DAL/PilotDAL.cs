@@ -24,14 +24,22 @@ namespace chdScoring.DataAccess.DAL
         private readonly IBaseEntityRepository<Teilnehmer_Durchgang_Judge> _teilnehmerDurchgangJudgeRespository;
 
         public PilotDAL(ILogger<PilotDAL> logger,
-            IWettkampfLeitungRepository wettkampfLeitungRepository, ITeilnehmerRepository teilnehmerRepository, IJudgeRepository judgeRepository,
-            IFigurRepository figurRepository, IProgrammRepository programmRepository, IWertungRepository wertungRepository, IKlasseRepository klasseRepository,
-            IBaseEntityRepository<Country_Images> countryImageRepository, IBaseEntityRepository<Images> imageRepository, IBaseEntityRepository<Durchgang_Panel> durchgangPanelRepository,
-            IBaseEntityRepository<Durchgang_Programm> durchgangProgramRepository,  IBaseEntityRepository<Judge_Panel> judgePanelRepository,
-            IBaseEntityRepository<Contracts.Domain.Stammdaten> stammDatenRepository, IBaseEntityRepository<Bewerb> bebwerbRepository, IDurchgangRepository durchgangRepository,
+            IWettkampfLeitungRepository wettkampfLeitungRepository, ITeilnehmerRepository teilnehmerRepository,
+            IJudgeRepository judgeRepository,
+            IFigurRepository figurRepository, IProgrammRepository programmRepository,
+            IWertungRepository wertungRepository, IKlasseRepository klasseRepository,
+            IBaseEntityRepository<Country_Images> countryImageRepository, IBaseEntityRepository<Images> imageRepository,
+            IBaseEntityRepository<Durchgang_Panel> durchgangPanelRepository,
+            IBaseEntityRepository<Durchgang_Programm> durchgangProgramRepository,
+            IBaseEntityRepository<Judge_Panel> judgePanelRepository,
+            IBaseEntityRepository<Stammdaten> stammDatenRepository, IBaseEntityRepository<Bewerb> bebwerbRepository,
+            IDurchgangRepository durchgangRepository,
             IBaseEntityRepository<Teilnehmer_Bewerb> teilnehmerBewerbRepository,
-            IBaseEntityRepository<Teilnehmer_Durchgang_Judge> teilnehmerDurchgangJudgeRespository) 
-            : base(logger, wettkampfLeitungRepository, teilnehmerRepository, judgeRepository, figurRepository, programmRepository, wertungRepository, klasseRepository, countryImageRepository, imageRepository, durchgangPanelRepository, durchgangProgramRepository, judgePanelRepository, stammDatenRepository, bebwerbRepository, durchgangRepository, teilnehmerBewerbRepository)
+            IBaseEntityRepository<Teilnehmer_Durchgang_Judge> teilnehmerDurchgangJudgeRespository)
+            : base(logger, wettkampfLeitungRepository, teilnehmerRepository, judgeRepository, figurRepository,
+                programmRepository, wertungRepository, klasseRepository, countryImageRepository, imageRepository,
+                durchgangPanelRepository, durchgangProgramRepository, judgePanelRepository, stammDatenRepository,
+                bebwerbRepository, durchgangRepository, teilnehmerBewerbRepository)
         {
             this._teilnehmerDurchgangJudgeRespository = teilnehmerDurchgangJudgeRespository;
         }
@@ -260,6 +268,7 @@ namespace chdScoring.DataAccess.DAL
                 pilot.Nachname = dto.Lastname;
                 pilot.License = dto.License;
                 pilot.Land = dto.CountryId;
+                pilot.Email = dto.EMail;
                 return await this._teilnehmerRepository.SaveAsync(pilot, cancellationToken);
             }
             return false;
@@ -275,11 +284,13 @@ namespace chdScoring.DataAccess.DAL
         }
 
         private PilotDto MapPilot(Teilnehmer teilnehmer)
-            => new()
+        {
+            return new PilotDto
             {
                 Id = teilnehmer.Id,
                 Firstname = teilnehmer.Vorname,
                 Lastname = teilnehmer.Nachname,
+                EMail = teilnehmer.Email,
                 Club = teilnehmer.Club,
                 CountryId = teilnehmer.Land,
                 License = teilnehmer.License,
@@ -291,5 +302,6 @@ namespace chdScoring.DataAccess.DAL
                     Type = teilnehmer.Country_Image.Img_Type
                 }
             };
+        }
     }
 }

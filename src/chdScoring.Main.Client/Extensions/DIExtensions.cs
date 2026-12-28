@@ -26,6 +26,9 @@ namespace chdScoring.Main.Client.Extensions
             services.AddHttpClient<DeviceClient>(sp => func.Invoke(sp).Append(ROOT).Append(Device.ROUTE));
             services.AddTransient<IDeviceService, DeviceClient>();
 
+            services.AddHttpClient<FcImportClient>(sp => func.Invoke(sp).Append(ROOT).Append(Import.ROUTE));
+            services.AddTransient<IFcImportService, FcImportClient>();
+
             services.AddHttpClient<PrintClient>(sp => func.Invoke(sp).Append(ROOT).Append(Print.ROUTE));
             services.AddTransient<IPrintService, PrintClient>();
 

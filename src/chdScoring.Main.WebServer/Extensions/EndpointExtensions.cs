@@ -33,6 +33,7 @@ namespace chdScoring.Main.WebServer.Extensions
             mainGroup.MapStammdaten();
             mainGroup.MapDatabase();
             mainGroup.MapPrint();
+            mainGroup.MapImport();
 
             return app;
         }
