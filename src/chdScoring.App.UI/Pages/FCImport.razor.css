@@ -1,0 +1,43 @@
+.fc-import {
+    padding: 0.5rem;
+    display: grid;
+    gap: 0.5rem;
+    min-height: 100%;
+    grid-template-rows: auto repeat(3, max-content);
+}
+
+    .fc-import fieldset {
+        display: grid;
+        --rounds: attr(data-count type(<number>), 0);
+        grid-template-columns: repeat(var(--rounds),1fr);
+        grid-template-rows: repeat(2, max-content);
+    }
+
+        .fc-import fieldset legend {
+            grid-column: 1/-1;
+        }
+
+    .fc-import ::deep .btn {
+        margin-block-start: auto;
+    }
+
+
+@media screen and (min-width: 400px) {
+    .fc-import {
+        display: flex;
+        flex-direction:column;
+        min-height: auto;
+        gap:1rem;
+    }
+
+        .fc-import fieldset {
+            grid-template-columns: repeat(var(--rounds),max-content);
+            gap: 0 1rem;
+            margin-block-end: 2rem;
+        }
+        
+        .fc-import ::deep .btn{
+            align-self:start;
+            min-width: 15rem;
+        }
+}

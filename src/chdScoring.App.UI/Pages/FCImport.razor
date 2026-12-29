@@ -12,7 +12,7 @@
 <div class="fc-import">
     @if (stammdaten is not null)
     {
-        <fieldset>
+        <fieldset data-count="@stammdaten.Rounds">
             <legend>Round</legend>
             <InputRadioGroup @bind-Value="_dto.RoundId">
                 @for (int round = 1; round <= stammdaten.Rounds; round++)
@@ -68,18 +68,20 @@
 
     private async Task Upload()
     {
-        var schedule = await stammDatenService.GetRoundSchedule(_dto.RoundId, _token);
+        ScheduleDto? schedule = await stammDatenService.GetRoundSchedule(_dto.RoundId, _token);
         if (schedule is null)
         {
             return;
         }
+
+        var loading = modalHandler.ShowLoading();
 
         _dto.PilotId = _pilot.Id;
         _dto.Organisation = schedule.Organisation;
         _dto.Rules = schedule.Rules;
         _dto.Schedule = schedule.Name;
         await fcImportService.ImportFlightCoachDataAsync(_dto, fileName, new MemoryStream(fileContent), _token);
-
+        loading.Close();
         _pilot = null;
         _dto = new();
         fileName = string.Empty;
